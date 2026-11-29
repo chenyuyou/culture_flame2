@@ -4,6 +4,8 @@ __pycache__/
 *.npy
 results/
 figures/
+results_jax/
+figures_jax/
 .DS_Store
 Chaos2025.pdf
 
