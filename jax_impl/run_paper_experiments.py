@@ -119,37 +119,54 @@ def main():
         default="all",
         choices=["all", "fig1_2_6", "fig3", "fig4", "fig5", "figA7", "figA8"],
     )
-    parser.add_argument("--out_root", type=str, default="results_jax")
-    parser.add_argument("--L_values", type=int, nargs="+", default=[10, 50, 100])
+    parser.add_argument("--out_root", type=str, default="results")
+    parser.add_argument("--fast", action="store_true", help="Use smaller grid/run defaults for quick preview.")
+    parser.add_argument("--L_values", type=int, nargs="+", default=None)
     parser.add_argument("--L_single", type=int, default=50)
     parser.add_argument("--b_values", type=float, nargs="+", default=None)
     parser.add_argument("--b_pd", type=float, nargs="+", default=None)
     parser.add_argument("--kc_values", type=float, nargs="+", default=None)
     parser.add_argument("--b_snap", type=float, nargs="+", default=[1.2, 1.8, 7.0])
-    parser.add_argument("--steps", type=int, default=2000)
+    parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--snap_steps", type=int, default=1000)
-    parser.add_argument("--num_runs", type=int, default=200)
-    parser.add_argument("--window", type=int, default=500)
+    parser.add_argument("--num_runs", type=int, default=None)
+    parser.add_argument("--window", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
+    L_values = args.L_values if args.L_values is not None else ([10, 50, 100] if args.fast else [10, 50, 100, 200])
+    steps = args.steps if args.steps is not None else (2000 if args.fast else DEFAULT_PARAMS["steps"])
+    num_runs = args.num_runs if args.num_runs is not None else (200 if args.fast else DEFAULT_PARAMS["num_runs"])
+    window = args.window if args.window is not None else (500 if args.fast else DEFAULT_PARAMS["steady_state_window"])
+
     b_vals = args.b_values if args.b_values is not None else default_b_values()
-    b_pd = args.b_pd if args.b_pd is not None else np.round(np.arange(1.1, 8.6 + 1e-9, 0.5), 4).tolist()
-    kc_vals = args.kc_values if args.kc_values is not None else np.geomspace(0.001, 1.0, num=16).tolist()
+    if args.b_pd is not None:
+        b_pd = args.b_pd
+    elif args.fast:
+        b_pd = np.round(np.arange(1.1, 8.6 + 1e-9, 0.5), 4).tolist()
+    else:
+        b_pd = np.round(np.arange(1.1, 8.6 + 1e-9, 0.25), 4).tolist()
+
+    if args.kc_values is not None:
+        kc_vals = args.kc_values
+    elif args.fast:
+        kc_vals = np.geomspace(0.001, 1.0, num=16).tolist()
+    else:
+        kc_vals = np.geomspace(0.0001, 1.0, num=30).tolist()
 
     exps = ["fig1_2_6", "fig3", "fig4", "fig5", "figA7", "figA8"] if args.exp == "all" else [args.exp]
     t_total = time.time()
     for exp in exps:
         if exp == "fig1_2_6":
-            run_fig1_2_6(args.out_root, args.L_values, b_vals, args.steps, args.num_runs, args.window, args.seed)
+            run_fig1_2_6(args.out_root, L_values, b_vals, steps, num_runs, window, args.seed)
         elif exp == "fig3":
-            run_fig3(args.out_root, args.L_single, b_vals, args.steps, args.num_runs, args.window, args.seed)
+            run_fig3(args.out_root, args.L_single, b_vals, steps, num_runs, window, args.seed)
         elif exp == "fig4":
-            run_fig4(args.out_root, args.L_single, b_pd, kc_vals, args.steps, args.num_runs, args.window, args.seed)
+            run_fig4(args.out_root, args.L_single, b_pd, kc_vals, steps, num_runs, window, args.seed)
         elif exp == "fig5":
             run_fig5(args.out_root, args.L_single, args.b_snap, args.snap_steps, args.seed)
         elif exp == "figA7":
-            run_figA7(args.out_root, args.L_single, b_vals, args.steps, args.num_runs, args.window, args.seed)
+            run_figA7(args.out_root, args.L_single, b_vals, steps, num_runs, window, args.seed)
         elif exp == "figA8":
             run_figA8(args.out_root, args.L_single, args.b_snap, args.snap_steps, args.seed)
 
