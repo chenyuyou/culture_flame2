@@ -40,6 +40,7 @@ culture_flame2/
 │   ├── plot_fig5_snapshots_2type.py      # Generates Fig. 5
 │   ├── plot_figA7_group4.py              # Generates Fig. A.7(a,b)
 │   └── plot_figA8_snapshots_4type.py     # Generates Fig. A.8
+├── reference_figures/                    # Pre-generated paper-parameter reference figures (PNG & PDF)
 └── requirements.txt                      # Core Python + JAX dependencies
 ```
 
@@ -137,6 +138,20 @@ python plotting/plot_figA7_group4.py
 python experiments/run_figA8_snapshots_4type.py --steps 1000 --L 50 --b_values 1.2 1.8 7.0
 python plotting/plot_figA8_snapshots_4type.py --steps 1000 --L 50 --b_values 1.2 1.8 7.0
 ```
+
+---
+
+## Reference Figures / 论文参考图
+
+All 14 figures (PNG & PDF) generated with the full Section 3 paper parameters are included under [`reference_figures/`](reference_figures) for direct inspection and reproduction verification (newly generated figures from `plotting/*.py` are written to `figures/` and ignored by git):
+
+| Fig. 1(a) Cooperation Rate | Fig. 1(b) Segregation Index |
+| :---: | :---: |
+| ![Fig. 1(a)](reference_figures/fig1_2_6/fig1a_cooperation_rate_vs_b.png) | ![Fig. 1(b)](reference_figures/fig1_2_6/fig1b_segregation_index_vs_b.png) |
+
+| Fig. 4(a) $(b, K_C)$ Phase Diagram | Fig. 5 Spatial Snapshots |
+| :---: | :---: |
+| ![Fig. 4(a)](reference_figures/fig4/fig4a_phase_diagram_segregation.png) | ![Fig. 5](reference_figures/fig5/fig5_spatial_snapshots_2type.png) |
 
 ---
 
